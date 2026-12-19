@@ -3,174 +3,353 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>حاسبة تخمين البناء</title>
+  <title>حاسبة تخمين البناء الشاملة - مهندس باقر ال جميل</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --acc:#22c55e; --bdr:#334155; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--txt); padding:20px; }
-    .wrap { max-width:860px; margin:0 auto; display:grid; gap:16px; }
-    .card { background:var(--card); border:1px solid var(--bdr); border-radius:14px; padding:18px; }
-    .hero { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
-    .badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:#0b1220; border:1px solid var(--acc); color:#4ade80; font-size:13px; font-weight:700; white-space:nowrap; }
-    h1 { margin:0 0 6px; font-size:22px; }
-    h2 { margin:0 0 12px; font-size:17px; color:#e2e8f0; }
-    p.mut { margin:0; color:var(--mut); font-size:14px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
-    label { display:grid; gap:6px; font-size:13px; color:var(--mut); }
-    input,select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--bdr); background:#0b1220; color:var(--txt); font-size:14px; text-align:right; }
-    .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
-    button { padding:10px 16px; border-radius:10px; border:1px solid var(--bdr); cursor:pointer; font-weight:700; font-size:14px; }
-    .btn-main { background:var(--acc); color:#052e16; border-color:var(--acc); }
-    .btn-sub { background:#0b1220; color:var(--txt); }
-    .out { display:grid; gap:10px; margin-top:12px; }
-    .row { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:10px; background:#0b1220; border:1px solid var(--bdr); font-size:14px; }
-    .val { color:#4ade80; font-weight:700; }
-    .note { font-size:12px; color:var(--mut); margin-top:8px; }
-    @media print { body { background:#fff; color:#000; padding:0; } .btns { display:none; } .card, .row { background:#fff; color:#000; border-color:#cbd5e1; } .val, .badge { color:#000; border-color:#000; } }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #0b1220;
+      --txt: #f8fafc;
+      --mut: #94a3b8;
+      --acc: #22c55e;
+      --bdr: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--txt); padding: 18px; }
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; padding: 16px; }
+    .hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: #0b1220; border: 1px solid var(--acc); color: #86efac; font-weight: 700;
+    }
+    h1 { margin: 6px 0 4px; font-size: 22px; }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #e2e8f0; border-bottom: 1px solid var(--bdr); padding-bottom: 6px; }
+    .mut { color: var(--mut); font-size: 13px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    label { display: grid; gap: 5px; font-size: 12px; color: var(--mut); }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid var(--bdr); background: var(--card2); color: var(--txt); font-size: 13px;
+    }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--bdr);
+      cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .btn-main { background: var(--acc); color: #052e16; border-color: var(--acc); }
+    .btn-sub { background: var(--card2); color: var(--txt); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid var(--bdr); padding: 8px 10px; text-align: right; }
+    th { background: var(--card2); color: #cbd5e1; }
+    .total-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .kpi { background: var(--card2); border: 1px solid var(--bdr); border-radius: 12px; padding: 12px; }
+    .kpi .lbl { font-size: 12px; color: var(--mut); }
+    .kpi .val { font-size: 18px; font-weight: 800; color: #4ade80; margin-top: 4px; }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .card, .kpi { background: #fff; color: #000; border-color: #999; }
+      th { background: #eee; color: #000; }
+      .btns, .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card hero">
       <div>
-        <h1>حاسبة تخمين البناء</h1>
-        <p class="mut">اختر تفاصيل البناء من الأساس إلى الصبغ واحسب الكميات التقريبية دفعة واحدة</p>
+        <span class="badge">مهندس باقر ال جميل</span>
+        <h1>حاسبة تخمين البناء الشاملة (معماري + كميات + تسعير)</h1>
+        <p class="mut">توزيع الغرف والقياسات، المطبخ الحار والبارد، الصحيات، البيتونة، الإنهاءات والصبغ، والكميات مفرد وجملة مع المجموع الكلي.</p>
       </div>
-      <div class="badge">مهندس باقر ال جميل</div>
+      <div class="btns no-print">
+        <button class="btn-main" onclick="calculateAll()">احسب التقرير الكامل</button>
+        <button class="btn-sub" onclick="window.print()">طباعة / PDF</button>
+      </div>
     </div>
 
     <div class="card">
-      <h2>1. الأبعاد والطوابق</h2>
+      <h2>1. الأبعاد والتقسيم المعماري</h2>
       <div class="grid">
-        <label>مساحة الأرض / البناء (م²) <input id="area" type="number" value="150" min="1" step="any"></label>
-        <label>عدد الطوابق <input id="floors" type="number" value="2" min="1" step="1"></label>
-        <label>ارتفاع الطابق (م) <input id="height" type="number" value="3.2" min="2" step="any"></label>
-        <label>نسبة هدر عامة (%) <input id="waste" type="number" value="10" min="0" step="any"></label>
+        <label>مساحة الأرض / البناء (م²)
+          <input id="area" type="number" value="250" min="50" step="5" />
+        </label>
+        <label>عدد الطوابق
+          <input id="floors" type="number" value="1" min="1" max="5" />
+        </label>
+        <label>ارتفاع الطابق (م)
+          <input id="height" type="number" value="3.5" min="2.7" max="5" step="0.1" />
+        </label>
+        <label>نسبة الهدر (%)
+          <input id="waste" type="number" value="10" min="0" max="30" />
+        </label>
+        <label>عدد غرف النوم
+          <input id="rooms" type="number" value="3" min="0" max="8" />
+        </label>
+        <label>مساحة الغرفة الواحدة (م²)
+          <input id="roomArea" type="number" value="16" min="9" max="40" />
+        </label>
+        <label>الصالة والاستقبال
+          <select id="hallMode">
+            <option value="both" selected>صالة + استقبال</option>
+            <option value="hall">صالة فقط</option>
+            <option value="reception">استقبال فقط</option>
+          </select>
+        </label>
+        <label>نوع المطبخ
+          <select id="kitchenMode">
+            <option value="hot_cold" selected>مطبخ حار + مطبخ بارد</option>
+            <option value="cold_only">مطبخ بارد فقط</option>
+          </select>
+        </label>
+        <label>الصحيات
+          <select id="bathMode">
+            <option value="both" selected>داخلية + خارجية</option>
+            <option value="inside">داخلية فقط</option>
+            <option value="outside">خارجية فقط</option>
+          </select>
+        </label>
+        <label>البيتونة (درج السطح)
+          <select id="penthouseMode">
+            <option value="yes" selected>نعم (توجد بيتونة)</option>
+            <option value="no">لا توجد بيتونة</option>
+          </select>
+        </label>
       </div>
     </div>
 
     <div class="card">
-      <h2>2. الأساس والجدران والسقف</h2>
+      <h2>2. الهيكل والإنهاءات والصبغ</h2>
       <div class="grid">
         <label>نوع الأساس
           <select id="foundation">
+            <option value="raft" selected>أساس حصيري (Raft)</option>
             <option value="strip">أساس شريطي (Strip)</option>
-            <option value="raft">أساس حصيري / رفت (Raft)</option>
           </select>
         </label>
-        <label>سمك الأساس (سم) <input id="fThick" type="number" value="45" min="15" step="any"></label>
+        <label>سمك الأساس (سم)
+          <input id="fThick" type="number" value="45" min="25" max="100" step="5" />
+        </label>
         <label>نوع الجدار
-          <select id="wall">
-            <option value="brick">طابوك</option>
+          <select id="wallType">
+            <option value="brick" selected>طابوك</option>
             <option value="block">بلوك</option>
           </select>
         </label>
-        <label>نوع السقف
-          <select id="slab">
-            <option value="solid">صب خرساني</option>
-            <option value="ribbed">عكادة (Ribbed / Hollow Block)</option>
+        <label>نظام اللبخ والإنهاء
+          <select id="plasterMode">
+            <option value="cement_borj" selected>لبخ سمنت + بورك</option>
+            <option value="cement_only">لبخ سمنت فقط (بدون بورك)</option>
           </select>
+        </label>
+        <label>نظام الصبغ
+          <select id="paintMode">
+            <option value="base_pent_bwaya" selected>أساس + بنتلايت + بوية</option>
+            <option value="pent_only">بنتلايت فقط</option>
+            <option value="jotun">جوتن (نظام متكامل)</option>
+          </select>
+        </label>
+        <label>عدد طبقات الصبغ
+          <input id="paintCoats" type="number" value="2" min="1" max="4" />
+        </label>
+        <label>شامل أجور العمل؟
+          <select id="laborMode">
+            <option value="with_labor" selected>مواد + أجور عمل (تقديري 35%)</option>
+            <option value="materials_only">مواد فقط</option>
+          </select>
+        </label>
+        <label>العملة
+          <input id="currency" type="text" value="د.ع" />
         </label>
       </div>
     </div>
 
     <div class="card">
-      <h2>3. الإنهاءات والصبغ</h2>
+      <h2>3. أسعار المفرد والجملة (قابلة للتعديل)</h2>
       <div class="grid">
-        <label>مادة الإنهاء الداخلي
-          <select id="finish">
-            <option value="borq">بورك</option>
-            <option value="gypsum">جص</option>
-            <option value="cement">سمنت</option>
-          </select>
+        <label>سعر كيس الإسمنت مفرد (50 كغم)
+          <input id="pCementBag" type="number" value="7500" />
         </label>
-        <label>نوع الإسمنت
-          <select id="cementType">
-            <option value="src">مقاوم للأملاح (SRC)</option>
-            <option value="opc">بورتلاندي عادي (OPC)</option>
-            <option value="ppc">بورتلاندي بوزلاني (PPC)</option>
-          </select>
+        <label>سعر طن الإسمنت جملة (20 كيس)
+          <input id="pCementTon" type="number" value="140000" />
         </label>
-        <label>نوع الصبغ
-          <select id="paintType">
-            <option value="emulsion">مائي / إملشن (داخلي)</option>
-            <option value="acrylic">أكريليك (خارجي مقاوم للجو)</option>
-            <option value="oil">زيتي / لامع</option>
-          </select>
+        <label>سعر ألف طابوكة/بلوكة مفرد
+          <input id="pBrickK" type="number" value="260000" />
         </label>
-        <label>عدد طبقات الصبغ <input id="coats" type="number" value="2" min="1" step="1"></label>
-      </div>
-
-      <div class="btns">
-        <button class="btn-main" id="calcBtn">احسب الناتج النهائي</button>
-        <button class="btn-sub" id="printBtn">طباعة / حفظ PDF</button>
+        <label>سعر سطل صبغ صغير (مفرد)
+          <input id="pPaintSmall" type="number" value="18000" />
+        </label>
+        <label>سعر سطل صبغ كبير (جملة)
+          <input id="pPaintLarge" type="number" value="65000" />
+        </label>
+        <label>سعر كيس البورك
+          <input id="pBorjBag" type="number" value="6000" />
+        </label>
       </div>
     </div>
 
     <div class="card">
-      <h2>4. الناتج النهائي</h2>
-      <div class="out" id="results"></div>
-      <p class="note">تقديرات هندسية أولية مبنية على نسب تقريبية؛ للتنفيذ الفعلي تُدقّق حسب المخططات الإنشائية والمعمارية.</p>
+      <h2>4. جدول الفضاءات والقياسات المقترحة</h2>
+      <div id="spacesOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>5. جدول الكميات (مفرد وجملة) والتكاليف</h2>
+      <div id="bomOut"></div>
+      <div class="total-box" id="kpiOut"></div>
     </div>
   </div>
 
   <script>
-    const fmt = (n) => Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "0";
-    const val = (id) => +document.getElementById(id).value || 0;
-
-    function calculate() {
-      const area = Math.max(0, val("area"));
-      const floors = Math.max(1, Math.round(val("floors")));
-      const height = Math.max(2, val("height"));
-      const w = 1 + Math.max(0, val("waste")) / 100;
-
-      const foundation = document.getElementById("foundation").value;
-      const fThickM = Math.max(0.15, val("fThick") / 100);
-      const wall = document.getElementById("wall").value;
-      const slab = document.getElementById("slab").value;
-      const finish = document.getElementById("finish").value;
-      const cementLabel = document.getElementById("cementType").selectedOptions[0].text;
-      const paintLabel = document.getElementById("paintType").selectedOptions[0].text;
-      const coats = Math.max(1, Math.round(val("coats")));
-
-      const fArea = foundation === "raft" ? area * 1.1 : area * 0.42;
-      const fConcrete = fArea * fThickM * w;
-
-      const slabFactor = slab === "solid" ? 0.18 : 0.14;
-      const slabConcrete = area * floors * slabFactor * w;
-      const totalConcrete = fConcrete + slabConcrete;
-
-      const wallArea = area * 1.35 * floors * (height / 3.2);
-      const wallUnits = wall === "brick" ? Math.ceil(wallArea * 85 * w) : Math.ceil(wallArea * 12.5 * w);
-      const wallUnitName = wall === "brick" ? "طابوقة" : "بلوكة";
-
-      const finishArea = wallArea + area * floors;
-      const finishRate = finish === "borq" ? 0.12 : finish === "gypsum" ? 0.25 : 0.22;
-      const finishBags = Math.ceil(finishArea * finishRate * w);
-      const finishName = finish === "borq" ? "بورك" : finish === "gypsum" ? "جص" : "مونة سمنت";
-
-      const paintCov = paintLabel.includes("زيتي") ? 12 : 10;
-      const paintLiters = (wallArea * coats / paintCov) * w;
-
-      const rows = [
-        ["الأساس المختار", `${document.getElementById("foundation").selectedOptions[0].text} (${fmt(fConcrete)} م³)`],
-        ["السقف المختار", `${document.getElementById("slab").selectedOptions[0].text} (${fmt(slabConcrete)} م³)`],
-        ["إجمالي الخرسانة", `${fmt(totalConcrete)} م³`],
-        ["نوع الإسمنت المعتمد", cementLabel],
-        [`الجدران (${wall === "brick" ? "طابوك" : "بلوك"})`, `${fmt(wallUnits)} ${wallUnitName}`],
-        [`الإنهاء الداخلي (${finishName})`, `${fmt(finishBags)} كيس/وحدة تقريبية`],
-        [`الصبغ (${paintLabel})`, `${fmt(paintLiters)} لتر (${coats} طبقات)`]
-      ];
-
-      document.getElementById("results").innerHTML = rows
-        .map(([k, v]) => `<div class="row"><span>${k}</span><span class="val">${v}</span></div>`)
-        .join("");
+    function fmt(n) {
+      return Math.round(n).toLocaleString("en-US");
     }
 
-    document.getElementById("calcBtn").addEventListener("click", calculate);
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
-    document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calculate));
-    calculate();
+    function calculateAll() {
+      const area = Math.max(50, +document.getElementById("area").value || 250);
+      const floors = Math.max(1, +document.getElementById("floors").value || 1);
+      const height = Math.max(2.7, +document.getElementById("height").value || 3.5);
+      const waste = 1 + (Math.max(0, +document.getElementById("waste").value || 0) / 100);
+
+      const rooms = Math.max(0, +document.getElementById("rooms").value || 0);
+      const roomArea = Math.max(9, +document.getElementById("roomArea").value || 16);
+      const hallMode = document.getElementById("hallMode").value;
+      const kitchenMode = document.getElementById("kitchenMode").value;
+      const bathMode = document.getElementById("bathMode").value;
+      const penthouseMode = document.getElementById("penthouseMode").value;
+
+      const foundation = document.getElementById("foundation").value;
+      const fThick = Math.max(25, +document.getElementById("fThick").value || 45) / 100;
+      const wallType = document.getElementById("wallType").value;
+      const plasterMode = document.getElementById("plasterMode").value;
+      const paintMode = document.getElementById("paintMode").value;
+      const paintCoats = Math.max(1, +document.getElementById("paintCoats").value || 2);
+      const laborMode = document.getElementById("laborMode").value;
+      const cur = document.getElementById("currency").value || "د.ع";
+
+      const pCementBag = +document.getElementById("pCementBag").value || 7500;
+      const pCementTon = +document.getElementById("pCementTon").value || 140000;
+      const pBrickK = +document.getElementById("pBrickK").value || 260000;
+      const pPaintSmall = +document.getElementById("pPaintSmall").value || 18000;
+      const pPaintLarge = +document.getElementById("pPaintLarge").value || 65000;
+      const pBorjBag = +document.getElementById("pBorjBag").value || 6000;
+
+      // 1) Spaces table
+      const spaces = [];
+      for (let i = 1; i <= rooms; i++) {
+        const w = (Math.sqrt(roomArea * 0.8)).toFixed(1);
+        const l = (roomArea / w).toFixed(1);
+        spaces.push({ name: `غرفة نوم ${i}`, dim: `${w} × ${l} م`, area: roomArea });
+      }
+      if (hallMode === "both" || hallMode === "hall") {
+        const a = Math.round(area * 0.16);
+        spaces.push({ name: "صالة / هول", dim: `~4.5 × ${(a / 4.5).toFixed(1)} م`, area: a });
+      }
+      if (hallMode === "both" || hallMode === "reception") {
+        const a = Math.round(area * 0.12);
+        spaces.push({ name: "استقبال", dim: `~4.0 × ${(a / 4.0).toFixed(1)} م`, area: a });
+      }
+      if (kitchenMode === "hot_cold") {
+        spaces.push({ name: "مطبخ بارد", dim: "3.5 × 4.0 م", area: 14 });
+        spaces.push({ name: "مطبخ حار", dim: "2.5 × 3.0 م", area: 7.5 });
+      } else {
+        spaces.push({ name: "مطبخ", dim: "4.0 × 4.5 م", area: 18 });
+      }
+      if (bathMode === "both" || bathMode === "inside") {
+        spaces.push({ name: "صحيات داخلية", dim: "2.2 × 3.0 م", area: 6.6 });
+      }
+      if (bathMode === "both" || bathMode === "outside") {
+        spaces.push({ name: "صحيات خارجية", dim: "1.8 × 2.5 م", area: 4.5 });
+      }
+      let penthouseArea = 0;
+      if (penthouseMode === "yes") {
+        penthouseArea = 16;
+        spaces.push({ name: "بيتونة (درج سطح)", dim: "4.0 × 4.0 م", area: penthouseArea });
+      }
+
+      document.getElementById("spacesOut").innerHTML = `
+        <table>
+          <thead><tr><th>الفضاء</th><th>القياس التقريبي</th><th>المساحة (م²)</th></tr></thead>
+          <tbody>
+            ${spaces.map(s => `<tr><td>${s.name}</td><td>${s.dim}</td><td>${s.area}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+
+      // 2) Quantities (approximate civil estimating)
+      const totalFloorArea = (area * floors + penthouseArea) * waste;
+      const foundationVol = area * (foundation === "raft" ? fThick : fThick * 0.55) * waste;
+      const wallArea = Math.sqrt(area) * 4 * height * floors * 1.35 * waste;
+
+      const brickThousands = wallType === "brick" ? (wallArea * 0.115) : (wallArea * 0.0125);
+      const cementBagsRaw = (foundationVol * 6.5) + (wallArea * 0.35) + (plasterMode === "cement_borj" ? wallArea * 0.25 : wallArea * 0.45);
+      const cementBags = Math.ceil(cementBagsRaw);
+      const cementTons = +(cementBags / 20).toFixed(2);
+
+      const borjBags = plasterMode === "cement_borj" ? Math.ceil(wallArea * 0.22) : 0;
+
+      const paintFactor = paintMode === "jotun" ? 1.35 : (paintMode === "base_pent_bwaya" ? 1.15 : 0.85);
+      const paintLiters = totalFloorArea * 0.22 * paintCoats * paintFactor;
+      const paintLargeCans = Math.floor(paintLiters / 18);
+      const paintSmallCans = Math.ceil((paintLiters % 18) / 4);
+
+      const cementCost = cementTons * pCementTon;
+      const brickCost = brickThousands * pBrickK;
+      const borjCost = borjBags * pBorjBag;
+      const paintCost = (paintLargeCans * pPaintLarge) + (paintSmallCans * pPaintSmall);
+
+      const materialsTotal = cementCost + brickCost + borjCost + paintCost;
+      const laborCost = laborMode === "with_labor" ? materialsTotal * 0.35 : 0;
+      const grandTotal = materialsTotal + laborCost;
+
+      const rows = [
+        {
+          item: `الإسمنت (${foundation === "raft" ? "مقاوم/عادي" : "عادي"})`,
+          single: `${cementBags} كيس (مفرد: ${fmt(cementBags * pCementBag)} ${cur})`,
+          bulk: `${cementTons} طن (جملة: ${fmt(cementCost)} ${cur})`,
+          cost: cementCost
+        },
+        {
+          item: wallType === "brick" ? "طابوك بناء" : "بلوك بناء",
+          single: `${fmt(brickThousands * 1000)} قطعة`,
+          bulk: `${brickThousands.toFixed(2)} ألف (جملة: ${fmt(brickCost)} ${cur})`,
+          cost: brickCost
+        },
+        {
+          item: plasterMode === "cement_borj" ? "لبخ سمنت + بورك" : "لبخ سمنت مباشر (بدون بورك)",
+          single: plasterMode === "cement_borj" ? `${borjBags} كيس بورك` : "ضمن الإسمنت",
+          bulk: `${fmt(borjCost)} ${cur}`,
+          cost: borjCost
+        },
+        {
+          item: `الصبغ (${document.getElementById("paintMode").selectedOptions[0].text})`,
+          single: `${paintSmallCans} سطل صغير (${fmt(paintSmallCans * pPaintSmall)} ${cur})`,
+          bulk: `${paintLargeCans} سطل كبير (${fmt(paintLargeCans * pPaintLarge)} ${cur})`,
+          cost: paintCost
+        }
+      ];
+
+      document.getElementById("bomOut").innerHTML = `
+        <table>
+          <thead><tr><th>الفقرة</th><th>مفرد</th><th>جملة</th><th>التقدير (${cur})</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr><td>${r.item}</td><td>${r.single}</td><td>${r.bulk}</td><td>${fmt(r.cost)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("kpiOut").innerHTML = `
+        <div class="kpi"><div class="lbl">مجموع المواد</div><div class="val">${fmt(materialsTotal)} ${cur}</div></div>
+        <div class="kpi"><div class="lbl">أجور العمل</div><div class="val">${fmt(laborCost)} ${cur}</div></div>
+        <div class="kpi"><div class="lbl">المبلغ الكلي النهائي</div><div class="val">${fmt(grandTotal)} ${cur}</div></div>
+      `;
+    }
+
+    calculateAll();
   </script>
 </body>
 </html>
