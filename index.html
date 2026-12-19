@@ -3,153 +3,174 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>حاسبة المواد</title>
+  <title>حاسبة تخمين البناء</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --txt: #f8fafc; --mut: #94a3b8; --acc: #22c55e; --bdr: #334155; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--txt); padding: 20px; }
-    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; padding: 18px; }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    p.mut { margin: 0; color: var(--mut); font-size: 14px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    button.tab { background: transparent; color: var(--txt); border: 1px solid var(--bdr); padding: 8px 14px; border-radius: 10px; cursor: pointer; }
-    button.tab.active { background: var(--acc); color: #052e16; border-color: var(--acc); font-weight: 700; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
-    label { display: grid; gap: 6px; font-size: 13px; color: var(--mut); }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bdr); background: #0b1220; color: var(--txt); font-size: 15px; }
-    .res { margin-top: 16px; padding: 14px; border-radius: 12px; background: #0b1220; border: 1px solid var(--bdr); display: grid; gap: 8px; }
-    .row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
-    .val { font-weight: 700; color: #4ade80; }
+    :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --acc:#22c55e; --bdr:#334155; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:20px; }
+    .wrap { max-width:860px; margin:0 auto; display:grid; gap:16px; }
+    .card { background:var(--card); border:1px solid var(--bdr); border-radius:14px; padding:18px; }
+    .hero { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    .badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:#0b1220; border:1px solid var(--acc); color:#4ade80; font-size:13px; font-weight:700; white-space:nowrap; }
+    h1 { margin:0 0 6px; font-size:22px; }
+    h2 { margin:0 0 12px; font-size:17px; color:#e2e8f0; }
+    p.mut { margin:0; color:var(--mut); font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+    label { display:grid; gap:6px; font-size:13px; color:var(--mut); }
+    input,select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--bdr); background:#0b1220; color:var(--txt); font-size:14px; text-align:right; }
+    .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    button { padding:10px 16px; border-radius:10px; border:1px solid var(--bdr); cursor:pointer; font-weight:700; font-size:14px; }
+    .btn-main { background:var(--acc); color:#052e16; border-color:var(--acc); }
+    .btn-sub { background:#0b1220; color:var(--txt); }
+    .out { display:grid; gap:10px; margin-top:12px; }
+    .row { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:10px; background:#0b1220; border:1px solid var(--bdr); font-size:14px; }
+    .val { color:#4ade80; font-weight:700; }
+    .note { font-size:12px; color:var(--mut); margin-top:8px; }
+    @media print { body { background:#fff; color:#000; padding:0; } .btns { display:none; } .card, .row { background:#fff; color:#000; border-color:#cbd5e1; } .val, .badge { color:#000; border-color:#000; } }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div class="card hero">
+      <div>
+        <h1>حاسبة تخمين البناء</h1>
+        <p class="mut">اختر تفاصيل البناء من الأساس إلى الصبغ واحسب الكميات التقريبية دفعة واحدة</p>
+      </div>
+      <div class="badge">مهندس باقر ال جميل</div>
+    </div>
+
     <div class="card">
-      <h1>حاسبة المواد</h1>
-      <p class="mut">حساب سريع للصبغ والسيراميك والخرسانة مع تحويل USD / EUR</p>
-      <div class="tabs">
-        <button class="tab active" data-mode="paint">الصبغ</button>
-        <button class="tab" data-mode="tiles">السيراميك</button>
-        <button class="tab" data-mode="concrete">الخرسانة</button>
-        <button class="tab" data-mode="fx">العملة (USD/EUR)</button>
+      <h2>1. الأبعاد والطوابق</h2>
+      <div class="grid">
+        <label>مساحة الأرض / البناء (م²) <input id="area" type="number" value="150" min="1" step="any"></label>
+        <label>عدد الطوابق <input id="floors" type="number" value="2" min="1" step="1"></label>
+        <label>ارتفاع الطابق (م) <input id="height" type="number" value="3.2" min="2" step="any"></label>
+        <label>نسبة هدر عامة (%) <input id="waste" type="number" value="10" min="0" step="any"></label>
       </div>
     </div>
 
-    <div class="card" id="panel"></div>
+    <div class="card">
+      <h2>2. الأساس والجدران والسقف</h2>
+      <div class="grid">
+        <label>نوع الأساس
+          <select id="foundation">
+            <option value="strip">أساس شريطي (Strip)</option>
+            <option value="raft">أساس حصيري / رفت (Raft)</option>
+          </select>
+        </label>
+        <label>سمك الأساس (سم) <input id="fThick" type="number" value="45" min="15" step="any"></label>
+        <label>نوع الجدار
+          <select id="wall">
+            <option value="brick">طابوك</option>
+            <option value="block">بلوك</option>
+          </select>
+        </label>
+        <label>نوع السقف
+          <select id="slab">
+            <option value="solid">صب خرساني</option>
+            <option value="ribbed">عكادة (Ribbed / Hollow Block)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. الإنهاءات والصبغ</h2>
+      <div class="grid">
+        <label>مادة الإنهاء الداخلي
+          <select id="finish">
+            <option value="borq">بورك</option>
+            <option value="gypsum">جص</option>
+            <option value="cement">سمنت</option>
+          </select>
+        </label>
+        <label>نوع الإسمنت
+          <select id="cementType">
+            <option value="src">مقاوم للأملاح (SRC)</option>
+            <option value="opc">بورتلاندي عادي (OPC)</option>
+            <option value="ppc">بورتلاندي بوزلاني (PPC)</option>
+          </select>
+        </label>
+        <label>نوع الصبغ
+          <select id="paintType">
+            <option value="emulsion">مائي / إملشن (داخلي)</option>
+            <option value="acrylic">أكريليك (خارجي مقاوم للجو)</option>
+            <option value="oil">زيتي / لامع</option>
+          </select>
+        </label>
+        <label>عدد طبقات الصبغ <input id="coats" type="number" value="2" min="1" step="1"></label>
+      </div>
+
+      <div class="btns">
+        <button class="btn-main" id="calcBtn">احسب الناتج النهائي</button>
+        <button class="btn-sub" id="printBtn">طباعة / حفظ PDF</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. الناتج النهائي</h2>
+      <div class="out" id="results"></div>
+      <p class="note">تقديرات هندسية أولية مبنية على نسب تقريبية؛ للتنفيذ الفعلي تُدقّق حسب المخططات الإنشائية والمعمارية.</p>
+    </div>
   </div>
 
   <script>
-    const panel = document.getElementById("panel");
-    const tabs = [...document.querySelectorAll(".tab")];
-    let mode = "paint";
-
     const fmt = (n) => Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "0";
+    const val = (id) => +document.getElementById(id).value || 0;
 
-    function render() {
-      tabs.forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+    function calculate() {
+      const area = Math.max(0, val("area"));
+      const floors = Math.max(1, Math.round(val("floors")));
+      const height = Math.max(2, val("height"));
+      const w = 1 + Math.max(0, val("waste")) / 100;
 
-      if (mode === "paint") {
-        panel.innerHTML = `
-          <div class="grid">
-            <label>المساحة (م²) <input id="area" type="number" value="100" min="0" step="any"></label>
-            <label>عدد الطبقات <input id="coats" type="number" value="2" min="1" step="1"></label>
-            <label>تغطية اللتر (م²/لتر) <input id="cov" type="number" value="10" min="0.1" step="any"></label>
-            <label>نسبة هدر (%) <input id="waste" type="number" value="10" min="0" step="any"></label>
-          </div>
-          <div class="res" id="out"></div>
-        `;
-        const calc = () => {
-          const area = +document.getElementById("area").value || 0;
-          const coats = +document.getElementById("coats").value || 0;
-          const cov = +document.getElementById("cov").value || 1;
-          const waste = (+document.getElementById("waste").value || 0) / 100;
-          const liters = (area * coats / cov) * (1 + waste);
-          document.getElementById("out").innerHTML = `
-            <div class="row"><span>الكمية المطلوبة</span><span class="val">${fmt(liters)} لتر</span></div>
-          `;
-        };
-        panel.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
-        calc();
-      }
+      const foundation = document.getElementById("foundation").value;
+      const fThickM = Math.max(0.15, val("fThick") / 100);
+      const wall = document.getElementById("wall").value;
+      const slab = document.getElementById("slab").value;
+      const finish = document.getElementById("finish").value;
+      const cementLabel = document.getElementById("cementType").selectedOptions[0].text;
+      const paintLabel = document.getElementById("paintType").selectedOptions[0].text;
+      const coats = Math.max(1, Math.round(val("coats")));
 
-      if (mode === "tiles") {
-        panel.innerHTML = `
-          <div class="grid">
-            <label>المساحة (م²) <input id="area" type="number" value="60" min="0" step="any"></label>
-            <label>مساحة الكرتون (م²) <input id="box" type="number" value="1.44" min="0.1" step="any"></label>
-            <label>نسبة هدر (%) <input id="waste" type="number" value="10" min="0" step="any"></label>
-          </div>
-          <div class="res" id="out"></div>
-        `;
-        const calc = () => {
-          const area = +document.getElementById("area").value || 0;
-          const box = +document.getElementById("box").value || 1;
-          const waste = (+document.getElementById("waste").value || 0) / 100;
-          const exact = (area * (1 + waste)) / box;
-          const boxes = Math.ceil(exact);
-          document.getElementById("out").innerHTML = `
-            <div class="row"><span>الكراتين المطلوبة (تقريب لأعلى)</span><span class="val">${boxes} كرتون</span></div>
-            <div class="row"><span>المساحة الإجمالية بالهدر</span><span class="val">${fmt(area * (1 + waste))} م²</span></div>
-          `;
-        };
-        panel.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
-        calc();
-      }
+      const fArea = foundation === "raft" ? area * 1.1 : area * 0.42;
+      const fConcrete = fArea * fThickM * w;
 
-      if (mode === "concrete") {
-        panel.innerHTML = `
-          <div class="grid">
-            <label>الطول (م) <input id="l" type="number" value="10" min="0" step="any"></label>
-            <label>العرض (م) <input id="w" type="number" value="8" min="0" step="any"></label>
-            <label>السمك (سم) <input id="t" type="number" value="15" min="0" step="any"></label>
-          </div>
-          <div class="res" id="out"></div>
-        `;
-        const calc = () => {
-          const l = +document.getElementById("l").value || 0;
-          const w = +document.getElementById("w").value || 0;
-          const t = (+document.getElementById("t").value || 0) / 100;
-          const vol = l * w * t;
-          document.getElementById("out").innerHTML = `
-            <div class="row"><span>الحجم التقريبي</span><span class="val">${fmt(vol)} م³</span></div>
-          `;
-        };
-        panel.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
-        calc();
-      }
+      const slabFactor = slab === "solid" ? 0.18 : 0.14;
+      const slabConcrete = area * floors * slabFactor * w;
+      const totalConcrete = fConcrete + slabConcrete;
 
-      if (mode === "fx") {
-        panel.innerHTML = `
-          <div class="grid">
-            <label>المبلغ <input id="amt" type="number" value="100" min="0" step="any"></label>
-            <label>الاتجاه
-              <select id="dir">
-                <option value="usd2eur">USD → EUR</option>
-                <option value="eur2usd">EUR → USD</option>
-              </select>
-            </label>
-            <label>سعر الصرف (EUR لكل 1 USD) <input id="rate" type="number" value="0.92" min="0.01" step="any"></label>
-          </div>
-          <div class="res" id="out"></div>
-        `;
-        const calc = () => {
-          const amt = +document.getElementById("amt").value || 0;
-          const dir = document.getElementById("dir").value;
-          const rate = +document.getElementById("rate").value || 1;
-          const res = dir === "usd2eur" ? amt * rate : amt / rate;
-          const unit = dir === "usd2eur" ? "EUR" : "USD";
-          document.getElementById("out").innerHTML = `
-            <div class="row"><span>الناتج</span><span class="val">${fmt(res)} ${unit}</span></div>
-          `;
-        };
-        panel.querySelectorAll("input, select").forEach(i => i.addEventListener("input", calc));
-        calc();
-      }
+      const wallArea = area * 1.35 * floors * (height / 3.2);
+      const wallUnits = wall === "brick" ? Math.ceil(wallArea * 85 * w) : Math.ceil(wallArea * 12.5 * w);
+      const wallUnitName = wall === "brick" ? "طابوقة" : "بلوكة";
+
+      const finishArea = wallArea + area * floors;
+      const finishRate = finish === "borq" ? 0.12 : finish === "gypsum" ? 0.25 : 0.22;
+      const finishBags = Math.ceil(finishArea * finishRate * w);
+      const finishName = finish === "borq" ? "بورك" : finish === "gypsum" ? "جص" : "مونة سمنت";
+
+      const paintCov = paintLabel.includes("زيتي") ? 12 : 10;
+      const paintLiters = (wallArea * coats / paintCov) * w;
+
+      const rows = [
+        ["الأساس المختار", `${document.getElementById("foundation").selectedOptions[0].text} (${fmt(fConcrete)} م³)`],
+        ["السقف المختار", `${document.getElementById("slab").selectedOptions[0].text} (${fmt(slabConcrete)} م³)`],
+        ["إجمالي الخرسانة", `${fmt(totalConcrete)} م³`],
+        ["نوع الإسمنت المعتمد", cementLabel],
+        [`الجدران (${wall === "brick" ? "طابوك" : "بلوك"})`, `${fmt(wallUnits)} ${wallUnitName}`],
+        [`الإنهاء الداخلي (${finishName})`, `${fmt(finishBags)} كيس/وحدة تقريبية`],
+        [`الصبغ (${paintLabel})`, `${fmt(paintLiters)} لتر (${coats} طبقات)`]
+      ];
+
+      document.getElementById("results").innerHTML = rows
+        .map(([k, v]) => `<div class="row"><span>${k}</span><span class="val">${v}</span></div>`)
+        .join("");
     }
 
-    tabs.forEach(t => t.addEventListener("click", () => { mode = t.dataset.mode; render(); }));
-    render();
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calculate));
+    calculate();
   </script>
 </body>
 </html>
