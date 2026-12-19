@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>حاسبة المواد</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --txt: #f8fafc; --mut: #94a3b8; --acc: #22c55e; --bdr: #334155; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--txt); padding: 20px; }
+    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; padding: 18px; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.mut { margin: 0; color: var(--mut); font-size: 14px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button.tab { background: transparent; color: var(--txt); border: 1px solid var(--bdr); padding: 8px 14px; border-radius: 10px; cursor: pointer; }
+    button.tab.active { background: var(--acc); color: #052e16; border-color: var(--acc); font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+    label { display: grid; gap: 6px; font-size: 13px; color: var(--mut); }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bdr); background: #0b1220; color: var(--txt); font-size: 15px; }
+    .res { margin-top: 16px; padding: 14px; border-radius: 12px; background: #0b1220; border: 1px solid var(--bdr); display: grid; gap: 8px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+    .val { font-weight: 700; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>حاسبة المواد</h1>
+      <p class="mut">حساب سريع للصبغ والسيراميك والخرسانة مع تحويل USD / EUR</p>
+      <div class="tabs">
+        <button class="tab active" data-mode="paint">الصبغ</button>
+        <button class="tab" data-mode="tiles">السيراميك</button>
+        <button class="tab" data-mode="concrete">الخرسانة</button>
+        <button class="tab" data-mode="fx">العملة (USD/EUR)</button>
+      </div>
+    </div>
+
+    <div class="card" id="panel"></div>
+  </div>
+
+  <script>
+    const panel = document.getElementById("panel");
+    const tabs = [...document.querySelectorAll(".tab")];
+    let mode = "paint";
+
+    const fmt = (n) => Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "0";
+
+    function render() {
+      tabs.forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+
+      if (mode === "paint") {
+        panel.innerHTML = `
+          <div class="grid">
+            <label>المساحة (م²) <input id="area" type="number" value="100" min="0" step="any"></label>
+            <label>عدد الطبقات <input id="coats" type="number" value="2" min="1" step="1"></label>
+            <label>تغطية اللتر (م²/لتر) <input id="cov" type="number" value="10" min="0.1" step="any"></label>
+            <label>نسبة هدر (%) <input id="waste" type="number" value="10" min="0" step="any"></label>
+          </div>
+          <div class="res" id="out"></div>
+        `;
+        const calc = () => {
+          const area = +document.getElementById("area").value || 0;
+          const coats = +document.getElementById("coats").value || 0;
+          const cov = +document.getElementById("cov").value || 1;
+          const waste = (+document.getElementById("waste").value || 0) / 100;
+          const liters = (area * coats / cov) * (1 + waste);
+          document.getElementById("out").innerHTML = `
+            <div class="row"><span>الكمية المطلوبة</span><span class="val">${fmt(liters)} لتر</span></div>
+          `;
+        };
+        panel.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
+        calc();
+      }
+
+      if (mode === "tiles") {
+        panel.innerHTML = `
+          <div class="grid">
+            <label>المساحة (م²) <input id="area" type="number" value="60" min="0" step="any"></label>
+            <label>مساحة الكرتون (م²) <input id="box" type="number" value="1.44" min="0.1" step="any"></label>
+            <label>نسبة هدر (%) <input id="waste" type="number" value="10" min="0" step="any"></label>
+          </div>
+          <div class="res" id="out"></div>
+        `;
+        const calc = () => {
+          const area = +document.getElementById("area").value || 0;
+          const box = +document.getElementById("box").value || 1;
+          const waste = (+document.getElementById("waste").value || 0) / 100;
+          const exact = (area * (1 + waste)) / box;
+          const boxes = Math.ceil(exact);
+          document.getElementById("out").innerHTML = `
+            <div class="row"><span>الكراتين المطلوبة (تقريب لأعلى)</span><span class="val">${boxes} كرتون</span></div>
+            <div class="row"><span>المساحة الإجمالية بالهدر</span><span class="val">${fmt(area * (1 + waste))} م²</span></div>
+          `;
+        };
+        panel.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
+        calc();
+      }
+
+      if (mode === "concrete") {
+        panel.innerHTML = `
+          <div class="grid">
+            <label>الطول (م) <input id="l" type="number" value="10" min="0" step="any"></label>
+            <label>العرض (م) <input id="w" type="number" value="8" min="0" step="any"></label>
+            <label>السمك (سم) <input id="t" type="number" value="15" min="0" step="any"></label>
+          </div>
+          <div class="res" id="out"></div>
+        `;
+        const calc = () => {
+          const l = +document.getElementById("l").value || 0;
+          const w = +document.getElementById("w").value || 0;
+          const t = (+document.getElementById("t").value || 0) / 100;
+          const vol = l * w * t;
+          document.getElementById("out").innerHTML = `
+            <div class="row"><span>الحجم التقريبي</span><span class="val">${fmt(vol)} م³</span></div>
+          `;
+        };
+        panel.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
+        calc();
+      }
+
+      if (mode === "fx") {
+        panel.innerHTML = `
+          <div class="grid">
+            <label>المبلغ <input id="amt" type="number" value="100" min="0" step="any"></label>
+            <label>الاتجاه
+              <select id="dir">
+                <option value="usd2eur">USD → EUR</option>
+                <option value="eur2usd">EUR → USD</option>
+              </select>
+            </label>
+            <label>سعر الصرف (EUR لكل 1 USD) <input id="rate" type="number" value="0.92" min="0.01" step="any"></label>
+          </div>
+          <div class="res" id="out"></div>
+        `;
+        const calc = () => {
+          const amt = +document.getElementById("amt").value || 0;
+          const dir = document.getElementById("dir").value;
+          const rate = +document.getElementById("rate").value || 1;
+          const res = dir === "usd2eur" ? amt * rate : amt / rate;
+          const unit = dir === "usd2eur" ? "EUR" : "USD";
+          document.getElementById("out").innerHTML = `
+            <div class="row"><span>الناتج</span><span class="val">${fmt(res)} ${unit}</span></div>
+          `;
+        };
+        panel.querySelectorAll("input, select").forEach(i => i.addEventListener("input", calc));
+        calc();
+      }
+    }
+
+    tabs.forEach(t => t.addEventListener("click", () => { mode = t.dataset.mode; render(); }));
+    render();
+  </script>
+</body>
+</html>
